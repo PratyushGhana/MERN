@@ -36,8 +36,21 @@ app.get('/tasks', (req, res) => {
   res.json(tasks);
 });
 
+// --- Backward-compatible API: /api/todos (maps to existing /tasks)
+app.get('/api/todos', (req, res) => {
+  res.json(tasks);
+});
+
 // Add a new task
 app.post('/tasks', (req, res) => {
+  const newTask = { id: tasks.length + 1, ...req.body };
+  tasks.push(newTask);
+  saveTasks(tasks);
+  res.status(201).json(newTask);
+});
+
+// POST /api/todos -> create
+app.post('/api/todos', (req, res) => {
   const newTask = { id: tasks.length + 1, ...req.body };
   tasks.push(newTask);
   saveTasks(tasks);
@@ -58,8 +71,30 @@ app.put('/tasks/:id', (req, res) => {
   }
 });
 
+// PUT /api/todos/:id -> update
+app.put('/api/todos/:id', (req, res) => {
+  const taskId = parseInt(req.params.id);
+  const task = tasks.find(t => t.id === taskId);
+
+  if (task) {
+    Object.assign(task, req.body);
+    saveTasks(tasks);
+    res.json(task);
+  } else {
+    res.status(404).json({ message: 'Task not found' });
+  }
+});
+
 // Delete a task
 app.delete('/tasks/:id', (req, res) => {
+  const taskId = parseInt(req.params.id);
+  tasks = tasks.filter(t => t.id !== taskId);
+  saveTasks(tasks);
+  res.json({ message: 'Task deleted' });
+});
+
+// DELETE /api/todos/:id -> delete
+app.delete('/api/todos/:id', (req, res) => {
   const taskId = parseInt(req.params.id);
   tasks = tasks.filter(t => t.id !== taskId);
   saveTasks(tasks);

@@ -20,18 +20,8 @@
     "completed": false
   },
   {
-    "id": 6,
-    "title": "Dinner",
-    "completed": false
-  },
-  {
     "id": 8,
     "title": "post test",
     "completed": true
-  },
-  {
-    "id": 7,
-    "title": "post test",
-    "completed": false
   }
 ]
